@@ -349,3 +349,10 @@ PRODUCT_PACKAGES += \
 
 # Inherit the proprietary files
 $(call inherit-product, vendor/motorola/mt6768-common/mt6768-common-vendor.mk)
+
+# Dolby Atmos DAX3
+PRODUCT_VENDOR_PROPERTIES += \
+    ro.vendor.dolby.dax.version=DAX3_3.12.0.8_r1
+
+PRODUCT_SYSTEM_PROPERTIES += \
+    ro.moto.general.feature.dolby_game_profile=true
