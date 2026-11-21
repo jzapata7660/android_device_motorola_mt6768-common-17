@@ -63,8 +63,7 @@ vendor/etc/dolby/dax-default.xml
 vendor/lib64/soundfx/libswdapaidl.so
 vendor/lib64/soundfx/libswgamedapaidl.so
 vendor/lib64/soundfx/libdlbvolaidl.so
-vendor/lib64/soundfx/libeffectproxy.so
-vendor/lib64/soundfx/libextensioneffect.so
+# vendor/lib64/soundfx/libeffectproxy.so  # RisingOS already provides this library.
 
 # Dolby DMS service
 vendor/bin/hw/vendor.dolby.dms.service
