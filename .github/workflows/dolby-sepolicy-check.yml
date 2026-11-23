@@ -1,0 +1,59 @@
+name: Dolby DMS SELinux static checks
+
+on:
+  push:
+    branches:
+      - rescue/dolby-dms-20261122
+    paths:
+      - 'sepolicy/**'
+      - '.github/workflows/dolby-sepolicy-check.yml'
+  pull_request:
+    paths:
+      - 'sepolicy/**'
+      - '.github/workflows/dolby-sepolicy-check.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dolby-sepolicy-static:
+    name: Dolby DMS policy consistency (not a policy build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Validate Dolby policy files and references
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          root = Path("sepolicy/vendor")
+          required = [
+              "hal_aidl_dms.te", "hal_aidl_dms_default.te", "service.te",
+              "file.te", "file_contexts", "service_contexts",
+          ]
+          for name in required:
+              path = root / name
+              assert path.is_file(), f"Missing {path}"
+              print(f"OK: {path}")
+          def data(name):
+              return (root / name).read_text(encoding="utf-8")
+          def expect(name, pattern, description):
+              assert re.search(pattern, data(name), re.M), f"{name}: missing {description}"
+              print(f"OK: {description}")
+          expect("hal_aidl_dms.te", r"^\s*hal_attribute\(aidl_dms\)\s*$", "Dolby HAL attribute")
+          expect("hal_aidl_dms.te", r"^\s*hal_attribute_service\(hal_aidl_dms,\s*hal_aidl_dms_service\)\s*$", "Dolby HAL service association")
+          expect("hal_aidl_dms.te", r"^\s*binder_call\(hal_aidl_dms_default,\s*hal_audio_default\)\s*$", "DMS to audio HAL Binder rule")
+          expect("hal_aidl_dms_default.te", r"^\s*type\s+hal_aidl_dms_default,\s*domain\s*;", "DMS domain")
+          expect("hal_aidl_dms_default.te", r"^\s*hal_server_domain\(hal_aidl_dms_default,\s*hal_aidl_dms\)\s*$", "DMS HAL server")
+          expect("service.te", r"^\s*type\s+hal_aidl_dms_service,\s*service_manager_type,\s*hal_service_type,\s*protected_service\s*;", "DMS service type")
+          expect("file.te", r"^\s*type\s+vendor_dolby_file,\s*file_type,\s*data_file_type\s*;", "Dolby data file type")
+          expect("file_contexts", r"^/vendor/bin/hw/vendor\\\.dolby\\\.dms\\\.service\s+u:object_r:hal_aidl_dms_default_exec:s0\s*$", "DMS executable label")
+          expect("file_contexts", r"^/data/vendor/dolby\(/\.\*\)\?\s+u:object_r:vendor_dolby_file:s0\s*$", "Dolby data label")
+          expect("service_contexts", r"^vendor\.dolby\.dms\.IDms/default\s+u:object_r:hal_aidl_dms_service:s0\s*$", "DMS AIDL service label")
+          print("PASS: Static Dolby DMS consistency checks.")
+          print("NOTE: This does NOT compile SELinux, evaluate neverallow rules, or test audio.")
+          PY
