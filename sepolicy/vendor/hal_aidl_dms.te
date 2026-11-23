@@ -14,3 +14,6 @@ hal_client_domain(platform_app_36, hal_aidl_dms)
 # Dolby
 binder_call(hal_audio_default, hal_aidl_dms_default)
 binder_call(platform_app_36, hal_aidl_dms_default)
+
+# Allow Dolby DMS to call the audio HAL
+binder_call(hal_aidl_dms_default, hal_audio_default)
