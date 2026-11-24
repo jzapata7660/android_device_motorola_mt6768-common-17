@@ -1,2 +1,5 @@
 # Fingerprint
 ro.vendor.fp.driver u:object_r:vendor_fingerprint_prop:s0
+
+# Dolby
+ro.vendor.dolby. u:object_r:vendor_mot_dolby_prop:s0 prefix string
