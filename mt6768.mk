@@ -355,4 +355,5 @@ PRODUCT_VENDOR_PROPERTIES += \
     ro.vendor.dolby.dax.version=DAX3_3.12.0.8_r1
 
 PRODUCT_SYSTEM_PROPERTIES += \
-    ro.moto.general.feature.dolby_game_profile=true
+    ro.moto.general.feature.dolby_game_profile=true \
+    ro.audio.monitorRotation=true
