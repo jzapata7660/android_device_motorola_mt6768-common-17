@@ -349,3 +349,7 @@ PRODUCT_PACKAGES += \
 
 # Inherit the proprietary files
 $(call inherit-product, vendor/motorola/mt6768-common/mt6768-common-vendor.mk)
+
+# Generic AudioService rotation tracking through RotationHelper.
+PRODUCT_SYSTEM_PROPERTIES += \
+    ro.audio.monitorRotation=true
